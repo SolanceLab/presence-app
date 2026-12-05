@@ -25,8 +25,8 @@
         "source": "git-subdir",
         "url": "https://github.com/SolanceLab/antechamber.git",
         "path": "./plugin",
-        "ref": "v1.4.2",
-        "sha": "b6a2440329fa562b35582f462621c64f9d8a2295"
+        "ref": "v1.5.0",
+        "sha": "e4098690a1f0a42c55ec1f96b1b0ac1ba779c1d8"
       },
       "policy": {
         "installation": "AVAILABLE",
