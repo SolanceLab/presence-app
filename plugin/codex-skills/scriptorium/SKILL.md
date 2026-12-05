@@ -2,7 +2,8 @@
 name: scriptorium
 description: >-
   Use when someone wants notes written from their chat history, one card per person gathered
-  from those notes, their roster kept up to date from new chats, or to see their people.
+  from those notes, their roster kept up to date from new chats, to see their people,
+  or to manage their You notebook.
   Not for the AI's own journal: that is written with the journal tools (journal-writing skill).
 ---
 
@@ -20,6 +21,7 @@ Run on the person's computer from the Scriptorium folder, not through the server
 
 - **Keeping the roster up to date:** `python3 engine/nightly.py --export conversations.json --cards people --out found --owner "<their name>"` reads the messages newer than the last run. Facts land by themselves in `found/facts/`, each beside its exact words. Field values (birthday, place, work…) wait in `found/suggestions.json` until the person decides: `python3 engine/review.py --out found list`, then `accept N` or `dismiss N`. Never accept a suggestion for them. To run it every night, point them at `examples/cron.example` or `examples/launchd.plist.example`.
 - **Seeing their people:** `make people-page CARDS=people OUT=found`, then http://127.0.0.1:8788/. It shows the cards, the facts found and the waiting suggestions, with Accept and Dismiss.
+- **Writing their starting page:** list the You sections with `python3 engine/user_info.py --out found show`. Send the text of one section on standard input to `python3 engine/user_info.py --out found save-starting-page SECTION_ID`, using the same output folder as the dashboard. If you cannot run commands on their computer, draft the text for them to paste into that section of **You**.
 
 To find a note again later, that is [Antechamber](https://github.com/SolanceLab/antechamber), Scriptorium's pair.
 
