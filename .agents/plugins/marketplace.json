@@ -10,8 +10,8 @@
         "source": "git-subdir",
         "url": "https://github.com/SolanceLab/scriptorium.git",
         "path": "./plugin",
-        "ref": "v2.1.0",
-        "sha": "388e08de7632602e50c03c8a902cc2c88cc94428"
+        "ref": "v2.2.0",
+        "sha": "4b46121ee92eebbae560b2521982759deecc7abc"
       },
       "policy": {
         "installation": "AVAILABLE",
