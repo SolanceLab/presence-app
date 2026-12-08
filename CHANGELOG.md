@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.0 — 8 December 2026
+
+Catches up with Antechamber 2.0.0 and Scriptorium 3.0.0, which now run as one local engine with no separate Scriptorium server or key to paste. The Codex bundle (`plugin/codex.mcp.json`) now builds both server entries from the pinned rooms, pinned to the exact Antechamber commit, and bundles Scriptorium's `engine-bundle` folder. Adds an Antigravity plugin (`plugin/.antigravity-plugin/plugin.json`, `plugin/mcp_config.json`, `plugin/hooks.json`) built from the pinned rooms.
+
 ## 2.3.6
 
 Pins moved to the newest releases: scriptorium v2.2.0 → v3.0.0.

@@ -6,11 +6,31 @@
         "--from",
         "git+https://github.com/SolanceLab/antechamber@62cef68949a687de5e80fda119039be1f2755e78",
         "antechamber-mcp"
+      ],
+      "env": {
+        "ANTECHAMBER_APP": "codex"
+      },
+      "env_vars": [
+        "CODEX_HOME",
+        "ANTECHAMBER_AGENT"
       ]
     },
     "scriptorium": {
-      "url": "http://127.0.0.1:8795/mcp",
-      "bearer_token_env_var": "SCRIPTORIUM_MCP_KEY"
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/SolanceLab/antechamber@62cef68949a687de5e80fda119039be1f2755e78",
+        "antechamber-mcp",
+        "--route",
+        "scriptorium"
+      ],
+      "env": {
+        "ANTECHAMBER_APP": "codex"
+      },
+      "env_vars": [
+        "CODEX_HOME",
+        "ANTECHAMBER_AGENT"
+      ]
     }
   }
 }

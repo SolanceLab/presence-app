@@ -12,6 +12,7 @@
 [![Licence](https://img.shields.io/badge/licence-PolyForm%20Noncommercial-1c2742)](LICENSE.md)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-plugin-56607c)](#quick-start)
 [![Codex](https://img.shields.io/badge/Codex-plugin-56607c)](#quick-start)
+[![Antigravity](https://img.shields.io/badge/Antigravity-plugin-56607c)](#quick-start)
 [![macOS](https://img.shields.io/badge/macOS-tested-56607c?logo=apple&logoColor=white)](#what-you-need)
 [![Linux](https://img.shields.io/badge/Linux-tested%20in%20CI-56607c?logo=linux&logoColor=white)](https://github.com/SolanceLab/presence-app/actions/workflows/test.yml)
 [![Windows](https://img.shields.io/badge/Windows-untested-9aa0a6?logo=windows&logoColor=white)](https://github.com/SolanceLab/presence-app/issues)
@@ -22,7 +23,7 @@ Made by House of Solance · free for noncommercial use · credit required
 
 presence-app gives your AI a memory of its own: four tools that write, map, keep and find it again.
 
-> 🆕 **New in 2.3.0:** work-map joins as the fourth tool. Your AI now remembers *why* you decided things, not only what happened.
+> 🆕 **New in 3.0.0:** Antechamber and Scriptorium now run as one local engine across Claude Code, Codex and Antigravity, with no address or key to paste.
 
 <table>
 <tr>
@@ -60,16 +61,40 @@ Then guide me through the rest, step by step.
 
 Using Codex? Send the same message with `codex plugin marketplace add SolanceLab/plugins` and `codex plugin add presence-app@solancelab`.
 
-**Or do it yourself.** You need [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`). It fetches Python and Antechamber itself. Install all four tools for Claude Code:
+**Or do it yourself.** You need [uv](https://docs.astral.sh/uv/) (`curl -LsSf https://astral.sh/uv/install.sh | sh`). It fetches Python and Antechamber itself. Install all four tools:
+
+In Claude Code:
 
 ```
 claude plugin marketplace add SolanceLab/plugins
 claude plugin install presence-app@solancelab
 ```
 
+In Codex:
+
+```
+codex plugin marketplace add SolanceLab/plugins
+codex plugin add presence-app@solancelab
+```
+
+In Antigravity, from a checkout of this repo:
+
+```
+agy plugin install ./plugin
+```
+
+After installing, run once in a terminal (replace `<app>` with `claude-code`, `codex` or `antigravity`, and `<plugin folder>` with the installed plugin folder; `plugin/engine-bundle` ships inside this bundle):
+
+```
+uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber connect <app>
+uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber connect <app> --plugin scriptorium --extension-dir <plugin folder>/engine-bundle
+```
+
+Antechamber and Scriptorium share one local engine and keep the app key in your OS keychain — no address or key to paste.
+
 Want only one tool? `claude plugin install <name>@solancelab` (scriptorium, antechamber, vault-map, work-map).
 
-Codex users and the full setup by hand: [docs/install.md](docs/install.md). Scriptorium's browser extension installs separately in Chrome: [docs/browser-export.md](https://github.com/SolanceLab/scriptorium/blob/main/docs/browser-export.md).
+Full setup by hand: [docs/install.md](docs/install.md). Scriptorium's browser extension installs separately in Chrome: [docs/browser-export.md](https://github.com/SolanceLab/scriptorium/blob/main/docs/browser-export.md).
 
 ## What it is
 
@@ -88,7 +113,7 @@ Everything runs on your own computer, if you choose. Each tool also works alone,
 
 ## Where it fits
 
-**Fits** if you work with Claude Code or Codex most days, keep notes or chat exports, and want your AI to arrive already knowing what you have been through and why you chose things.
+**Fits** if you work with Claude Code, Codex or Antigravity most days, keep notes or chat exports, and want your AI to arrive already knowing what you have been through and why you chose things.
 
 **Overkill** if you only want a chat app to remember a few preferences: the memory built into Claude or ChatGPT does that with nothing to install.
 
@@ -106,7 +131,7 @@ Measured by us, not yet by an outside group; the code and data are public so any
 ## What you need
 
 - Python 3.11 or newer, on macOS or Linux (Antechamber needs 3.11; Scriptorium 3.9; vault-map 3.8). Standard library only.
-- Claude Code or Codex, for the plugins.
+- Claude Code, Codex or Antigravity, for the plugins.
 - `uv` (its `uvx` command), which starts Antechamber itself: https://docs.astral.sh/uv/
 - A model for Scriptorium to write with: by default Claude Code itself; any other command that reads instructions and prints an answer also works.
 - Optional: a local embedding model (for example Ollama's `nomic-embed-text`) for Antechamber. Without one, it searches by words only.
@@ -114,7 +139,7 @@ Measured by us, not yet by an outside group; the code and data are public so any
 
 ## Settings
 
-presence-app has none of its own. Each room names its own: Scriptorium's server address and key (`SCRIPTORIUM_MCP_KEY`), Antechamber needs no address or key with its plugin (the `[mcp] key` is only for its remote door).
+presence-app has none of its own. With the plugins, neither Antechamber nor Scriptorium needs an address or key to paste: `antechamber connect` stores each app's key in your OS keychain (each room's own remote or standalone settings are in its README).
 
 ## Tools
 
@@ -131,7 +156,7 @@ Each plugin carries its room's skill, which tells your AI when to use which tool
 ## Limits
 
 - The plugins are pinned to released versions; a room's newer release reaches this set the next day, once the tests pass.
-- presence-app runs nothing itself. Antechamber starts itself (it needs `uv`); Scriptorium's plugin cannot answer until its server is running.
+- presence-app runs nothing itself. Antechamber and Scriptorium share one local engine (it needs `uv` and one `antechamber connect` per app).
 - Every room's own limits apply; they are listed in its README.
 
 ## How it works

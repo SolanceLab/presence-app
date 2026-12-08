@@ -56,11 +56,138 @@ class SetTest(unittest.TestCase):
         self.assertEqual(plugin["version"], self.market["metadata"]["version"])
         skills = sorted(p.parent.name for p in (ROOT / "plugin" / "codex-skills").glob("*/SKILL.md"))
         self.assertEqual(skills, ["antechamber", "presence-app", "scriptorium", "vault-map", "work-map"])
-        servers = json.loads((ROOT / "plugin" / plugin["mcpServers"]).read_text())["mcpServers"]
+        raw = (ROOT / "plugin" / plugin["mcpServers"]).read_text()
+        self.assertNotIn("8795", raw)
+        servers = json.loads(raw)["mcpServers"]
         self.assertEqual(sorted(servers), ["antechamber", "scriptorium"])
-        self.assertIn("@" + self.make["ANTECHAMBER_SHA"], " ".join(servers["antechamber"]["args"]))
-        self.assertEqual(servers["scriptorium"]["bearer_token_env_var"], "SCRIPTORIUM_MCP_KEY")
-        self.assertNotIn("headers", servers["scriptorium"])
+        sha = self.make["ANTECHAMBER_SHA"]
+        for name, spec in servers.items():
+            self.assertNotIn("url", spec, name)
+            self.assertNotIn("bearer_token_env_var", spec, name)
+            self.assertNotIn("headers", spec, name)
+            self.assertEqual(spec["command"], "uvx", name)
+            self.assertIn("@" + sha, " ".join(spec["args"]), name)
+            self.assertEqual(spec["env"].get("ANTECHAMBER_APP"), "codex", name)
+            self.assertIn("env_vars", spec, name)
+        self.assertIn("--route", servers["scriptorium"]["args"])
+        self.assertIn("scriptorium", servers["scriptorium"]["args"])
+
+    def test_codex_mcp_matches_pinned_rooms(self):
+        rooms = ROOT / "rooms"
+        ante_path = rooms / "antechamber" / "plugin" / ".mcp.json"
+        scrip_path = rooms / "scriptorium" / "plugin" / "codex.mcp.json"
+        if not (ante_path.is_file() and scrip_path.is_file()):
+            self.skipTest("run make get first: this compares codex.mcp.json with the pinned rooms")
+        want = bundle.build_codex_mcp(
+            json.loads(ante_path.read_text(encoding="utf-8")),
+            json.loads(scrip_path.read_text(encoding="utf-8")),
+            self.make["ANTECHAMBER_SHA"],
+        )
+        got = json.loads((ROOT / "plugin" / "codex.mcp.json").read_text(encoding="utf-8"))
+        self.assertEqual(got, want)
+
+    def test_antigravity_bundle_manifest_servers_and_hooks(self):
+        plugin = json.loads((ROOT / "plugin" / ".antigravity-plugin" / "plugin.json").read_text(encoding="utf-8"))
+        self.assertEqual(plugin["name"], "presence-app")
+        self.assertEqual(plugin["version"], self.market["metadata"]["version"])
+        self.assertTrue(plugin.get("description"))
+        self.assertEqual(plugin["author"]["name"], "House of Solance")
+        self.assertEqual(plugin["license"], "PolyForm-Noncommercial-1.0.0")
+        self.assertEqual(plugin["skills"], "./codex-skills/")
+
+        sha = self.make["ANTECHAMBER_SHA"]
+        mcp_raw = (ROOT / "plugin" / "mcp_config.json").read_text(encoding="utf-8")
+        self.assertNotIn("8795", mcp_raw)
+        servers = json.loads(mcp_raw)["mcpServers"]
+        self.assertEqual(sorted(servers), ["antechamber", "scriptorium"])
+        for name, spec in servers.items():
+            self.assertNotIn("url", spec, name)
+            self.assertEqual(spec["env"].get("ANTECHAMBER_APP"), "antigravity", name)
+            self.assertIn("@" + sha, " ".join(spec["args"]), name)
+        self.assertIn("--route scriptorium", " ".join(servers["scriptorium"]["args"]))
+        self.assertIn("engine-bundle", " ".join(servers["scriptorium"]["args"]))
+
+        hooks_raw = (ROOT / "plugin" / "hooks.json").read_text(encoding="utf-8")
+        self.assertNotIn("update_check", hooks_raw)
+        hooks = json.loads(hooks_raw)
+        self.assertIn("antechamber", hooks)
+        events = hooks["antechamber"]
+        self.assertEqual(sorted(events), ["PreInvocation", "SessionStart"])
+        self.assertEqual(len(events["SessionStart"]), 1)
+        self.assertEqual(len(events["PreInvocation"]), 1)
+        self.assertIn("@" + sha, events["SessionStart"][0]["command"])
+        self.assertIn("antechamber-hook claim", events["SessionStart"][0]["command"])
+        self.assertIn("@" + sha, events["PreInvocation"][0]["command"])
+        self.assertIn("antechamber-hook recall", events["PreInvocation"][0]["command"])
+
+    def test_antigravity_files_match_pinned_rooms(self):
+        rooms = ROOT / "rooms"
+        ante_mcp = rooms / "antechamber" / "plugin" / "mcp_config.json"
+        scrip_mcp = rooms / "scriptorium" / "plugin" / "mcp_config.json"
+        ante_hooks = rooms / "antechamber" / "plugin" / "hooks.json"
+        if not (ante_mcp.is_file() and scrip_mcp.is_file() and ante_hooks.is_file()):
+            self.skipTest("run make get first: this compares Antigravity files with the pinned rooms")
+        sha = self.make["ANTECHAMBER_SHA"]
+        want_mcp = bundle.build_antigravity_mcp(
+            json.loads(ante_mcp.read_text(encoding="utf-8")),
+            json.loads(scrip_mcp.read_text(encoding="utf-8")),
+            sha,
+        )
+        got_mcp = json.loads((ROOT / "plugin" / "mcp_config.json").read_text(encoding="utf-8"))
+        self.assertEqual(got_mcp, want_mcp)
+
+        want_hooks = bundle.build_antigravity_hooks(
+            json.loads(ante_hooks.read_text(encoding="utf-8")),
+            sha,
+        )
+        got_hooks = json.loads((ROOT / "plugin" / "hooks.json").read_text(encoding="utf-8"))
+        self.assertEqual(got_hooks, want_hooks)
+
+    def test_engine_bundle_present_and_matches_pinned_room(self):
+        out = ROOT / "plugin" / "engine-bundle"
+        self.assertTrue((out / "antechamber-extension.json").is_file())
+        self.assertTrue((out / "mcp" / "engine_extension.py").is_file())
+        room = ROOT / "rooms" / "scriptorium"
+        if not (room / ".git").exists():
+            self.skipTest("run make get first: this compares engine-bundle with the pinned room")
+        sha = self.make["SCRIPTORIUM_SHA"]
+        names = [
+            n for n in bundle._git_bytes(room, "ls-tree", "-r", "--name-only", "-z", sha, "plugin/engine-bundle").decode().split("\0")
+            if n and "__pycache__" not in n.split("/")
+        ]
+        expected_rel = sorted(str(Path(n).relative_to("plugin/engine-bundle")) for n in names)
+        actual_rel = sorted(str(p.relative_to(out)) for p in out.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
+        self.assertEqual(actual_rel, expected_rel)
+        for name in names:
+            rel = Path(name).relative_to("plugin/engine-bundle")
+            self.assertEqual((out / rel).read_bytes(), bundle._git_bytes(room, "show", f"{sha}:{name}"), str(rel))
+
+    def test_bundle_copies_engine_bundle_from_pinned_tree_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            room, out = Path(tmp) / "room", Path(tmp) / "out"
+            (room / "plugin" / "engine-bundle" / "mcp").mkdir(parents=True)
+            (room / "plugin" / "engine-bundle" / "antechamber-extension.json").write_text('{"name":"scriptorium"}\n')
+            (room / "plugin" / "engine-bundle" / "mcp" / "server.py").write_text("# pinned\n")
+            git = lambda *a: subprocess.run(["git", "-C", str(room), "-c", "user.name=t", "-c", "user.email=t@t", *a], check=True, capture_output=True)
+            git("init", "-q")
+            git("add", ".")
+            git("commit", "-q", "-m", "pin")
+            sha = subprocess.run(["git", "-C", str(room), "rev-parse", "HEAD"], capture_output=True, text=True, check=True).stdout.strip()
+            (room / "plugin" / "engine-bundle" / "mcp" / "server.py").write_text("# dirty\n")
+            (room / "plugin" / "engine-bundle" / "stray.py").write_text("# untracked\n")
+            bundle.copy_pinned_dir(room, sha, "plugin/engine-bundle", out)
+            self.assertEqual((out / "mcp" / "server.py").read_text(), "# pinned\n")
+            self.assertFalse((out / "stray.py").exists())
+
+    def test_all_manifest_versions_agree(self):
+        versions = {
+            "marketplace": self.market["metadata"]["version"],
+            "claude": json.loads((ROOT / "plugin" / ".claude-plugin" / "plugin.json").read_text())["version"],
+            "codex": json.loads((ROOT / "plugin" / ".codex-plugin" / "plugin.json").read_text())["version"],
+            "antigravity": json.loads((ROOT / "plugin" / ".antigravity-plugin" / "plugin.json").read_text())["version"],
+            "changelog": re.search(r"^## (\S+)", (ROOT / "CHANGELOG.md").read_text(), re.M).group(1),
+        }
+        self.assertEqual(len(set(versions.values())), 1, str(versions))
 
     def test_codex_bundle_skills_are_the_rooms_skills_at_the_pins(self):
         rooms = ROOT / "rooms"
