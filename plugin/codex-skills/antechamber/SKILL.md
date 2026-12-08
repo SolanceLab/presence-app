@@ -1,21 +1,41 @@
 ---
 name: antechamber
-description: Use when the answer may already be written down in the user's own stores (notes, past conversations, memories, a vault): a person, a date, a past decision, something said before, "have we dealt with this before?". Says how to set Antechamber up on first run, how to ask it (recall, search_store, open_item), and how to report what it returns.
+description: Use when the answer may already be written down in the user's own stores (notes, past conversations, memories, a vault): a person, a date, a past decision, something said before, "have we dealt with this before?". Says how to help the user add their own folders in a terminal, how to ask Antechamber (recall, search_store, open_item), and how to report what it returns.
 ---
 
 # Antechamber
 
-## First run: set up the stores
+## First run: add the user's folders
 
-When `recall` answers "Antechamber has no stores yet", set it up now, in this conversation:
+When `recall` answers "Antechamber has no stores yet" (or when the user asks to add a folder or chat export to Antechamber), guide them through adding their folders in a terminal. Never edit `~/.config/antechamber/engine.toml` yourself: stores are added only by the owner from a terminal.
 
 1. Ask two plain questions: "Where do you keep notes?" and "Do you have chat exports from Claude or ChatGPT?" Ask for full paths.
-2. Call `look_for_stores` with the paths the user gave. It only looks, on this computer: it counts files and peeks at the start of a few JSON files to tell the kind, and reports only the kind, never text. At most 20 paths.
-3. Offer a better option only when it fits: if it reports an `obsidian vault`, offer kind `vault`; if it reports `scriptorium chat notes` (or `scriptorium memories` on older engines), use kind `chatnotes` if the live `setup_stores` schema lists it, or kind `memories` on older engines. Otherwise stay with `notes` and `chats` (`format: "claude"` or `"chatgpt"`), and say nothing of vaults, chat notes or code maps.
-4. Call `setup_stores` with `stores: [{kind, path, name?, format?}]`. Leave `embedder` out (words-only search) unless the user says Ollama runs on their computer; then `embedder: "ollama"` adds search by meaning. If the answer says a vault was set up as plain notes, pass that on.
-5. Repeat the user's original question with `recall`. No restart is needed.
+2. Give the user the exact command to inspect those paths first (read-only: it counts files and peeks at the start of JSON files on this computer to identify notes, an Obsidian vault, Scriptorium chat notes, or a Claude/ChatGPT export, without changing anything):
+   ```
+   uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store look ~/notes
+   ```
+   Replace `~/notes` with the paths the user gave (several paths can go on one line, up to 20). `store look` also prints the exact `store add` command for each folder it recognizes.
+3. Offer a better store kind only when it fits: offer `vault` only when `store look` reports `obsidian vault`, and `chatnotes` only when it reports `scriptorium chat notes`. Otherwise stay with `notes` and `chats`, and say nothing of vaults, chat notes or code maps.
+4. Give the user the exact `store add` command to run in a terminal (adding `--name "Short name"` if they want a custom label):
+   - Notes folder:
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store add notes ~/notes`
+   - Claude chat export:
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store add chats ~/exports/claude --format claude`
+   - ChatGPT chat export:
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store add chats ~/exports/chatgpt --format chatgpt`
+   - Obsidian vault (only when `store look` found one):
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store add vault ~/Documents/Vault`
+   - Scriptorium chat notes (only when `store look` found them):
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store add chatnotes ~/chatnotes`
+5. `store add` writes the store into `~/.config/antechamber/engine.toml` and reloads the engine right away, so no restart is needed. Once the user says they ran it, repeat their original question with `recall`.
 
-`setup_stores` and `look_for_stores` work only until stores exist. After that they are gone and a call is refused: later changes are made by the person editing the settings file, not by you, so tell them where it is instead of retrying. Folders outside the home folder, the home folder itself, and private ones (.ssh, .gnupg, .aws, .config, Library/Keychains and similar) are refused: ask for a different folder. Say plainly what it set up and where the settings file is (the plugin's own file, `~/.config/antechamber/plugin.toml`; a service `config.toml` beside it is not used by the plugin).
+Folders outside the home folder, the home folder itself, and private ones (`.ssh`, `.gnupg`, `.aws`, `.config`, `Library/Keychains` and similar) are refused: ask for a different folder.
+
+To see or remove stores later in a terminal:
+- List stores: `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store list`
+- Remove a store by id (files on disk are untouched): `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber store remove <id>`
+
+If `antechamber_status` says this app is not connected yet, tell the user to run the `connect` command it prints once in a terminal (for example `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber connect claude-code`).
 
 ## Reach for `recall`
 
@@ -42,4 +62,4 @@ When your reply uses what recall returned, say so and name the source and date i
 - Recall only reads. It cannot write, edit or delete anything in the user's stores.
 - It finds passages; it does not answer the question for you. Read what comes back and answer from it.
 - New notes appear after the next index refresh (every 15 minutes by default), not instantly.
-- Antechamber runs on the user's own computer, started by the app. If the tool is missing, `uv` is probably not installed (see the README Quick start).
+- Antechamber runs as one local background engine on the user's own computer. Check its state with `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber engine status`. If the tool is missing, `uv` is probably not installed (see the README Quick start).
