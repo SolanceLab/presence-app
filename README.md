@@ -23,7 +23,7 @@ Made by House of Solance · free for noncommercial use · credit required
 
 presence-app gives your AI a memory of its own: four tools that write, map, keep and find it again.
 
-> 🆕 **New in 3.0.1:** Antechamber 2.0.1, whose `connect` respects `ANTECHAMBER_CONFIG` and takes `--port`. Since 3.0.0, Antechamber and Scriptorium run as one local engine across Claude Code, Codex and Antigravity, with no address or key to paste.
+> 🆕 **New in 3.0.3:** Antechamber 2.0.3: recall through an app is fast again, upgrades on a Mac keep the engine running, and embedding problems are reported instead of a quiet ok.
 
 <table>
 <tr>
