@@ -2,7 +2,7 @@
 
 ## 3.0.4
 
-Pins moved to the newest releases: antechamber v2.0.3 → v2.0.4.
+Antechamber 2.0.4 in every app: recall searches exactly the shelves you name, and a shelf can join automatic recall for one agent only (matched by its agent id), so an agent's own opt-in shelf comes up without being asked.
 
 ## 3.0.3
 
