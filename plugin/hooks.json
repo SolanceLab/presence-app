@@ -3,14 +3,14 @@
     "SessionStart": [
       {
         "type": "command",
-        "command": "command -v uvx >/dev/null 2>&1 && uvx --from git+https://github.com/SolanceLab/antechamber@df6614f900c27b67b383f9c56e222b60b758bc5f antechamber-hook claim --app antigravity || true",
+        "command": "command -v uvx >/dev/null 2>&1 && uvx --from git+https://github.com/SolanceLab/antechamber@a827e8e85f6f7ef198c9451166f3d5935331ee80 antechamber-hook claim --app antigravity || true",
         "timeout": 10
       }
     ],
     "PreInvocation": [
       {
         "type": "command",
-        "command": "command -v uvx >/dev/null 2>&1 && uvx --from git+https://github.com/SolanceLab/antechamber@df6614f900c27b67b383f9c56e222b60b758bc5f antechamber-hook recall --app antigravity || true",
+        "command": "command -v uvx >/dev/null 2>&1 && uvx --from git+https://github.com/SolanceLab/antechamber@a827e8e85f6f7ef198c9451166f3d5935331ee80 antechamber-hook recall --app antigravity || true",
         "timeout": 3
       }
     ]

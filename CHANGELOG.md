@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.2
+
+Pins moved to the newest releases: antechamber v2.0.1 → v2.0.2.
+
 ## 3.0.1 — 9 December 2026
 
 - Antechamber v2.0.0 → v2.0.1 in every app: the store pins and the engine Codex and Antigravity run. `connect` now respects `ANTECHAMBER_CONFIG` and takes `--port`.

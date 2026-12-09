@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/SolanceLab/antechamber@df6614f900c27b67b383f9c56e222b60b758bc5f",
+        "git+https://github.com/SolanceLab/antechamber@a827e8e85f6f7ef198c9451166f3d5935331ee80",
         "antechamber-mcp"
       ],
       "env": {
@@ -15,7 +15,7 @@
       "command": "sh",
       "args": [
         "-c",
-        "if [ -n \"${PLUGIN_ROOT:-}\" ] && [ -d \"${PLUGIN_ROOT%/}/engine-bundle\" ]; then SCRIPTORIUM_EXTENSION_DIR=\"${PLUGIN_ROOT%/}/engine-bundle\"; export SCRIPTORIUM_EXTENSION_DIR; fi; exec uvx --from git+https://github.com/SolanceLab/antechamber@df6614f900c27b67b383f9c56e222b60b758bc5f antechamber-mcp --route scriptorium"
+        "if [ -n \"${PLUGIN_ROOT:-}\" ] && [ -d \"${PLUGIN_ROOT%/}/engine-bundle\" ]; then SCRIPTORIUM_EXTENSION_DIR=\"${PLUGIN_ROOT%/}/engine-bundle\"; export SCRIPTORIUM_EXTENSION_DIR; fi; exec uvx --from git+https://github.com/SolanceLab/antechamber@a827e8e85f6f7ef198c9451166f3d5935331ee80 antechamber-mcp --route scriptorium"
       ],
       "env": {
         "ANTECHAMBER_APP": "antigravity"
