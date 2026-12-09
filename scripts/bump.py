@@ -322,7 +322,7 @@ def main(argv=None, root=ROOT, fetch=fetch_tags, releases=fetch_releases):
         new_v = (new_docs.get("claude", {}).get("metadata") or {}).get("version")
         if new_v and new_v != old_v:
             # the bundle plugin carries the store version too (tests/test_set.py checks they match)
-            for side in (".claude-plugin", ".codex-plugin"):
+            for side in (".claude-plugin", ".codex-plugin", ".antigravity-plugin"):
                 ppath = os.path.join(root, "plugin", side, "plugin.json")
                 if os.path.exists(ppath):
                     with open(ppath, encoding="utf-8") as fh:

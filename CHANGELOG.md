@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.1 — 9 December 2026
+
+- Antechamber v2.0.0 → v2.0.1 in every app: the store pins and the engine Codex and Antigravity run. `connect` now respects `ANTECHAMBER_CONFIG` and takes `--port`.
+- The daily store update now moves the Antigravity plugin's version along with the Claude Code and Codex ones.
+
 ## 3.0.0 — 8 December 2026
 
 Catches up with Antechamber 2.0.0 and Scriptorium 3.0.0, which now run as one local engine with no separate Scriptorium server or key to paste. The Codex bundle (`plugin/codex.mcp.json`) now builds both server entries from the pinned rooms, pinned to the exact Antechamber commit, and bundles Scriptorium's `engine-bundle` folder. Adds an Antigravity plugin (`plugin/.antigravity-plugin/plugin.json`, `plugin/mcp_config.json`, `plugin/hooks.json`) built from the pinned rooms.

@@ -23,7 +23,7 @@ Made by House of Solance · free for noncommercial use · credit required
 
 presence-app gives your AI a memory of its own: four tools that write, map, keep and find it again.
 
-> 🆕 **New in 3.0.0:** Antechamber and Scriptorium now run as one local engine across Claude Code, Codex and Antigravity, with no address or key to paste.
+> 🆕 **New in 3.0.1:** Antechamber 2.0.1, whose `connect` respects `ANTECHAMBER_CONFIG` and takes `--port`. Since 3.0.0, Antechamber and Scriptorium run as one local engine across Claude Code, Codex and Antigravity, with no address or key to paste.
 
 <table>
 <tr>
@@ -77,17 +77,21 @@ codex plugin marketplace add SolanceLab/plugins
 codex plugin add presence-app@solancelab
 ```
 
+Codex runs plugin hooks only after you trust them: when Codex asks (or in Settings, Hooks), trust the Antechamber and Scriptorium hooks, or the session claim and auto-recall stay off. The tools still work.
+
 In Antigravity, from a checkout of this repo:
 
 ```
 agy plugin install ./plugin
 ```
 
+Antigravity does not update plugins installed this way by itself: to update, pull the new release and run the same install again.
+
 After installing, run once in a terminal (replace `<app>` with `claude-code`, `codex` or `antigravity`, and `<plugin folder>` with the installed plugin folder; `plugin/engine-bundle` ships inside this bundle):
 
 ```
-uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber connect <app>
-uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.0 antechamber connect <app> --plugin scriptorium --extension-dir <plugin folder>/engine-bundle
+uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.1 antechamber connect <app>
+uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.1 antechamber connect <app> --plugin scriptorium --extension-dir <plugin folder>/engine-bundle
 ```
 
 Antechamber and Scriptorium share one local engine and keep the app key in your OS keychain — no address or key to paste.
