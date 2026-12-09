@@ -1,8 +1,8 @@
 # `make get` fetches the four rooms at the releases this set was checked with; `make test` checks the set itself.
 SCRIPTORIUM = v3.0.0
 SCRIPTORIUM_SHA = 7f9d440042f84cfe96e9a35adce801d555b7f719
-ANTECHAMBER = v2.0.2
-ANTECHAMBER_SHA = a827e8e85f6f7ef198c9451166f3d5935331ee80
+ANTECHAMBER = v2.0.3
+ANTECHAMBER_SHA = c86e3c041d9ddadd25624e998b667628671d849b
 VAULT_MAP   = v1.4.2
 VAULT_MAP_SHA   = 2167c016c911b199df95acc66faee9636eb641ea
 WORK_MAP    = v0.5.2
