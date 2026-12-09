@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.4
+
+Pins moved to the newest releases: antechamber v2.0.3 → v2.0.4.
+
 ## 3.0.3
 
 Pins moved to the newest releases: antechamber v2.0.2 → v2.0.3.
