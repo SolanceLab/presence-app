@@ -2,7 +2,7 @@
 
 ## 3.0.5
 
-Pins moved to the newest releases: antechamber v2.0.4 → v2.0.5.
+Antechamber 2.0.5 in every app: the Rooms page names every shelf in plain words, with its short id underneath.
 
 ## 3.0.4
 

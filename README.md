@@ -23,7 +23,7 @@ Made by House of Solance · free for noncommercial use · credit required
 
 presence-app gives your AI a memory of its own: four tools that write, map, keep and find it again.
 
-> 🆕 **New in 3.0.4:** Antechamber 2.0.4: recall searches exactly the shelves you name, and an agent's own opt-in shelf can join its automatic recall (matched by agent id).
+> 🆕 **New in 3.0.5:** Antechamber 2.0.5: the Rooms page names every shelf in plain words, so you can tell what each holds before you silo it.
 
 <table>
 <tr>
