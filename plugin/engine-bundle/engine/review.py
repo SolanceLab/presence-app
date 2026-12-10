@@ -107,11 +107,13 @@ def apply_to_card(cards_dir, out, sug):
 
 
 def fact_fp(f):
-    """A short fingerprint of a fact's own words (quote and text), so a change can say which fact it means."""
+    """A short fingerprint of a fact's own words (quote and text) and its saved id when it has one, so a change can say
+    which fact it means even when two read the same."""
     import hashlib
     q = f.get("quote") if isinstance(f, dict) and isinstance(f.get("quote"), str) else ""
     t = f.get("fact") if isinstance(f, dict) and isinstance(f.get("fact"), str) else ""
-    return hashlib.sha1((q + "\0" + t).encode("utf-8")).hexdigest()[:12]
+    i = f.get("id") if isinstance(f, dict) and isinstance(f.get("id"), str) else ""
+    return hashlib.sha1((q + "\0" + t + ("\0" + i if i else "")).encode("utf-8")).hexdigest()[:12]
 
 
 def check_expect(facts, n, expect):
@@ -138,7 +140,8 @@ def remove_fact(out, key, n, expect=None):
 
 def edit_fact(out, key, n, text, expect=None):
     key = safe_key(key)
-    text = " ".join(str(text).split())
+    raw = str(text)
+    text = " ".join(raw.split())
     if not text:
         raise ValueError("the fact text is empty")
     path = os.path.join(out, "facts", key + ".json")
@@ -152,7 +155,8 @@ def edit_fact(out, key, n, text, expect=None):
     if not 1 <= n <= len(facts) or not isinstance(facts[n - 1], dict):
         raise ValueError("%s has %d facts; no fact %d" % (key, len(facts), n))
     check_expect(facts, n, expect)
-    facts[n - 1]["fact"] = text
+    # An authored note keeps its words as typed, line breaks and all.
+    facts[n - 1]["fact"] = raw if facts[n - 1].get("origin") == "authored" else text
     facts[n - 1]["status"] = "edited"
     wm.write_atomic(path, facts)
 
@@ -237,16 +241,19 @@ def set_card_private(cards_dir, out, key, private):
 
 
 def add_fact(cards_dir, out, key, text, today=None):
-    """A fact typed by hand. It starts as the card's saved default, like every other new fact."""
+    """A note typed by the owner, kept word for word. It starts as the card's saved default, like every new fact."""
     key = safe_key(key)
-    text = " ".join(str(text).split())
-    if not text:
+    text = str(text)
+    if not text.strip():
         raise ValueError("the fact text is empty")
     card_path(cards_dir, key)
     path, facts = _read_facts(out, key, missing_ok=True)
-    if any(isinstance(f, dict) and " ".join(str(f.get("fact") or "").split()).lower() == text.lower() for f in facts):
+    # Only the owner's own earlier notes count as repeats: the same words found in a chat are a separate item.
+    same = " ".join(text.split()).lower()
+    if any(isinstance(f, dict) and (f.get("origin") == "authored" or f.get("source") == "added by hand")
+           and " ".join(str(f.get("fact") or "").split()).lower() == same for f in facts):
         raise ValueError("%s already has that fact" % key)
-    facts.append({"fact": text, "quote": "", "source": "added by hand",
+    facts.append({"fact": text, "quote": "", "source": "added by hand", "origin": "authored", "author": "owner",
                   "said_on": today or time.strftime("%Y-%m-%d"), "private": card_default(cards_dir, key)})
     os.makedirs(os.path.dirname(path), exist_ok=True)
     wm.write_atomic(path, facts)
@@ -326,7 +333,7 @@ def decide_held(out, hid, keep, cards_dir=None):
         if not isinstance(facts, list):
             raise ValueError("%s is not a list" % path)
         new = {"fact": " ".join(item["fact"].split()), "quote": item.get("quote") or "", "source": "chat",
-               "private": private}
+               "origin": "chats", "private": private}
         if item.get("message_id") not in (None, ""):
             new["message_ids"] = [item["message_id"]]
         # No said_on: the set-aside item does not carry the message date, and r["at"] is only when it was set aside.

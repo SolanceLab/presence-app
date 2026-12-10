@@ -442,7 +442,8 @@ def check_fact(card, by_id, item, names=None, other_names=(), owners=()):
     if field is None:
         if past_or_negative(sentence):
             return None, None, "the quoted sentence is negative or past; check by hand"
-        return "fact", dict(base, fact=_norm(fact), message_ids=[msg["id"]], said_on=day_of(msg.get("said_at"))), ""
+        return "fact", dict(base, fact=_norm(fact), origin="chats", message_ids=[msg["id"]],
+                            said_on=day_of(msg.get("said_at"))), ""
     if field != "care" and past_or_negative(sentence):
         return None, None, "the quoted sentence is negative or past; check by hand"
     e, why = sf.check_suggestion(card, {"field": field, "value": item.get("value"), "quote": quote}, [text])

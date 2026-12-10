@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.6
+
+Pins moved to the newest releases: scriptorium v3.0.0 → v3.1.0.
+
 ## 3.0.5
 
 Antechamber 2.0.5 in every app: the Rooms page names every shelf in plain words, with its short id underneath.

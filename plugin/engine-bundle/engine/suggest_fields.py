@@ -8,10 +8,15 @@ listed under `rejected` with its reason, never dropped silently. Nothing here wr
 file of suggestions for a person to accept or refuse.
 
     python3 suggest_fields.py --cards cards.json --out suggestions.json [--model claude-sonnet-5-5] [--only NAME ...] [--limit N]
+                              [--found DIR] [--include-private]
 
 cards.json is a list of {id, name, kind, aka, pronouns, notes, standing, care, birthday, dates, accounts, runs_on,
-work, place, timezone}. A card with neither notes nor standing is skipped. A failed model call is recorded under
-`errors` and the run goes on.
+work, place, timezone, facts}. `facts` are the card's items; those with origin "authored" are read as notes, newest
+first, with any `notes` text not yet split. A card sent without `facts` gets them from DIR/facts/<id>.json, where the
+notes split saves them (--found, default: "found" next to cards.json). A private item (one not marked
+`"private": false`) is never sent to the model unless you pass --include-private. Freshly split notes are all private, so
+to read them pass --include-private; add --model-cmd to send them to a command of your own (a model on this computer, say)
+in place of Claude. A card with no notes to send and no standing is skipped. A failed model call is recorded under `errors` and the run goes on.
 """
 import argparse
 import datetime as dt
@@ -322,7 +327,55 @@ def check_suggestion(card, sug, text):
     return entry, ""
 
 
-def build_prompt(template, card):
+def _authored(card):
+    return [i for i in card.get("facts") or [] if isinstance(i, dict) and i.get("origin") == "authored"
+            and isinstance(i.get("fact"), str) and i["fact"].strip()]
+
+
+def load_items(cards, found):
+    """The cards, each one without `facts` given the items saved in found/facts/<id>.json."""
+    out = []
+    for card in cards:
+        key = str(card.get("id") or "") if isinstance(card, dict) else ""
+        if key and "facts" not in card and not key.startswith(".") and os.path.basename(key) == key:
+            path = os.path.join(found, "facts", key + ".json")
+            try:
+                with open(path, encoding="utf-8") as f:
+                    facts = json.load(f)
+                if not isinstance(facts, list):
+                    raise ValueError("not a list")
+                card = dict(card, facts=facts)
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError) as e:
+                print("suggest_fields: %s not read: %s" % (path, e), file=sys.stderr)
+        out.append(card)
+    return out
+
+
+def note_texts(card, include_private=False):
+    """The card's notes as separate texts: its authored items, newest first, then any `notes` text not yet split.
+    A private item is left out unless include_private; an item with no flag is private.
+    An undated item sorts with the oldest date listed above it, as the People page shows it."""
+    oldest, undated, dated = "", [], []
+    for item in _authored(card):
+        if not include_private and item.get("private") is not False:
+            continue
+        day = str(item.get("said_on") or "")
+        if day and (not oldest or day < oldest):
+            oldest = day
+        if day or oldest:
+            dated.append((day or oldest, item["fact"]))
+        else:
+            undated.append(item["fact"])
+    dated.sort(key=lambda d: d[0], reverse=True)          # stable: equal days keep their order
+    texts = undated + [fact for _, fact in dated]
+    if (card.get("notes") or "").strip():
+        texts.append(card["notes"])
+    return texts
+
+
+def build_prompt(template, card, include_private=False):
     """Notes and standing with each line numbered (the numbering runs across both)."""
     n = 0
 
@@ -334,7 +387,7 @@ def build_prompt(template, card):
                 n += 1
                 out.append("%d. %s" % (n, line))
         return "\n".join(out) or "(none)"
-    notes, standing = block(card.get("notes")), block(card.get("standing"))
+    notes, standing = block("\n".join(note_texts(card, include_private))), block(card.get("standing"))
     cur = {f: card.get(f) for f in FIELDS if card.get(f) not in (None, "", [])}
     vals = {"NAME": str(card.get("name") or ""), "KIND": str(card.get("kind") or ""),
             "CURRENT": json.dumps(cur, ensure_ascii=False, indent=1) if cur else "(nothing yet)",
@@ -355,13 +408,13 @@ def parse_suggestions(raw):
     return sugs
 
 
-def suggest(cards, model_cmd, timeout=600, only=None, limit=None):
+def suggest(cards, model_cmd, timeout=600, only=None, limit=None, include_private=False):
     with open(PROMPT_FILE, encoding="utf-8") as f:
         template = f.read()
     only_l = {str(o).casefold() for o in (only or [])}
     out = {"suggestions": [], "rejected": [], "errors": [], "cards": 0}
     for card in cards:
-        if not isinstance(card, dict) or not ((card.get("notes") or "").strip() or (card.get("standing") or "").strip()):
+        if not isinstance(card, dict) or not (note_texts(card, include_private) or (card.get("standing") or "").strip()):
             continue
         if only_l and str(card.get("name", "")).casefold() not in only_l and str(card.get("id", "")).casefold() not in only_l:
             continue
@@ -370,12 +423,12 @@ def suggest(cards, model_cmd, timeout=600, only=None, limit=None):
         out["cards"] += 1
         who = {"id": card.get("id"), "name": card.get("name")}
         try:
-            text, _rec = wm.unwrap(wm.call_model(model_cmd, build_prompt(template, card), timeout))
+            text, _rec = wm.unwrap(wm.call_model(model_cmd, build_prompt(template, card, include_private), timeout))
             sugs = parse_suggestions(text)
         except Exception as e:                    # one card failing never stops the run
             out["errors"].append(dict(who, error=str(e)[:300] or type(e).__name__))
             continue
-        body = [_norm(card.get("notes") or ""), _norm(card.get("standing") or "")]
+        body = [_norm(t) for t in note_texts(card, include_private) + [card.get("standing") or ""]]
         good = []
         for s in sugs:
             entry, why = check_suggestion(card, s, body)
@@ -425,14 +478,26 @@ def main(argv=None):
     ap.add_argument("--timeout", type=int, default=600)
     ap.add_argument("--only", nargs="+", default=None, help="only cards with these names (or ids)")
     ap.add_argument("--limit", type=int, default=None, help="at most N cards go to the model")
+    ap.add_argument("--found", default=None,
+                    help='the folder holding facts/<id>.json (default: "found" next to the cards file)')
+    ap.add_argument("--include-private", action="store_true", help="send private notes to the model too")
     a = ap.parse_args(argv)
+    if a.found and not os.path.isdir(a.found):
+        print("no folder %s" % a.found, file=sys.stderr)
+        return 2
     with open(a.cards, encoding="utf-8") as f:
         cards = json.load(f)
     if not isinstance(cards, list):
         print("cards file must hold a JSON list", file=sys.stderr)
         return 2
     model_cmd = a.model_cmd or MODEL_CMD_TEMPLATE.format(model=wm.shlex.quote(a.model))
-    res = suggest(cards, model_cmd, a.timeout, a.only, a.limit)
+    cards = load_items(cards, a.found or os.path.join(os.path.dirname(os.path.abspath(a.cards)), "found"))
+    if not a.include_private:
+        held = sum(1 for c in cards if isinstance(c, dict) and len(note_texts(c, True)) > len(note_texts(c)))
+        if held:
+            print("private notes on %d card%s were not sent to the model (split notes start private); --include-private "
+                  "sends them, and --model-cmd picks a command of your own to receive them" % (held, "" if held == 1 else "s"))
+    res = suggest(cards, model_cmd, a.timeout, a.only, a.limit, a.include_private)
     doc = {"generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
            "model": "custom command" if a.model_cmd else a.model, "cards": res["cards"],
            "suggestions": res["suggestions"], "rejected": res["rejected"], "errors": res["errors"]}
