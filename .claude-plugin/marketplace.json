@@ -5,7 +5,7 @@
   },
   "metadata": {
     "description": "presence-app: give your AI a way to remember. Scriptorium writes the record; Antechamber finds it again; vault-map and work-map add shelves.",
-    "version": "3.0.4"
+    "version": "3.0.5"
   },
   "plugins": [
     {
@@ -32,8 +32,8 @@
         "source": "git-subdir",
         "url": "https://github.com/SolanceLab/antechamber.git",
         "path": "plugin",
-        "ref": "v2.0.4",
-        "sha": "f0f8e2807e1162756f6985a5fbffdc6766486671"
+        "ref": "v2.0.5",
+        "sha": "99cafd1ab9f2731898ef35efbe96d15087c5f526"
       }
     },
     {

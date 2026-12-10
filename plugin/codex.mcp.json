@@ -4,7 +4,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/SolanceLab/antechamber@f0f8e2807e1162756f6985a5fbffdc6766486671",
+        "git+https://github.com/SolanceLab/antechamber@99cafd1ab9f2731898ef35efbe96d15087c5f526",
         "antechamber-mcp"
       ],
       "env": {
@@ -19,7 +19,7 @@
       "command": "uvx",
       "args": [
         "--from",
-        "git+https://github.com/SolanceLab/antechamber@f0f8e2807e1162756f6985a5fbffdc6766486671",
+        "git+https://github.com/SolanceLab/antechamber@99cafd1ab9f2731898ef35efbe96d15087c5f526",
         "antechamber-mcp",
         "--route",
         "scriptorium"
