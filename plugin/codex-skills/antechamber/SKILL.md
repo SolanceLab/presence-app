@@ -12,30 +12,30 @@ When `recall` answers "Antechamber has no stores yet" (or when the user asks to 
 1. Ask two plain questions: "Where do you keep notes?" and "Do you have chat exports from Claude or ChatGPT?" Ask for full paths.
 2. Give the user the exact command to inspect those paths first (read-only: it counts files and peeks at the start of JSON files on this computer to identify notes, an Obsidian vault, Scriptorium chat notes, or a Claude/ChatGPT export, without changing anything):
    ```
-   uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store look ~/notes
+   uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store look ~/notes
    ```
    Replace `~/notes` with the paths the user gave (several paths can go on one line, up to 20). `store look` also prints the exact `store add` command for each folder it recognizes.
 3. Offer a better store kind only when it fits: offer `vault` only when `store look` reports `obsidian vault`, and `chatnotes` only when it reports `scriptorium chat notes`. Otherwise stay with `notes` and `chats`, and say nothing of vaults, chat notes or code maps.
 4. Give the user the exact `store add` command to run in a terminal (adding `--name "Short name"` if they want a custom label):
    - Notes folder:
-     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store add notes ~/notes`
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store add notes ~/notes`
    - Claude chat export:
-     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store add chats ~/exports/claude --format claude`
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store add chats ~/exports/claude --format claude`
    - ChatGPT chat export:
-     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store add chats ~/exports/chatgpt --format chatgpt`
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store add chats ~/exports/chatgpt --format chatgpt`
    - Obsidian vault (only when `store look` found one):
-     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store add vault ~/Documents/Vault`
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store add vault ~/Documents/Vault`
    - Scriptorium chat notes (only when `store look` found them):
-     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store add chatnotes ~/chatnotes`
+     `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store add chatnotes ~/chatnotes`
 5. `store add` writes the store into `~/.config/antechamber/engine.toml` and reloads the engine right away, so no restart is needed. Once the user says they ran it, repeat their original question with `recall`.
 
 Folders outside the home folder, the home folder itself, and private ones (`.ssh`, `.gnupg`, `.aws`, `.config`, `Library/Keychains` and similar) are refused: ask for a different folder.
 
 To see or remove stores later in a terminal:
-- List stores: `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store list`
-- Remove a store by id (files on disk are untouched): `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber store remove <id>`
+- List stores: `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store list`
+- Remove a store by id (files on disk are untouched): `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber store remove <id>`
 
-If `antechamber_status` says this app is not connected yet, tell the user to run the `connect` command it prints once in a terminal (for example `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber connect claude-code`).
+If `antechamber_status` says this app is not connected yet, tell the user to run the `connect` command it prints once in a terminal (for example `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber connect claude-code`).
 
 ## Reach for `recall`
 
@@ -62,4 +62,4 @@ When your reply uses what recall returned, say so and name the source and date i
 - Recall only reads. It cannot write, edit or delete anything in the user's stores.
 - It finds passages; it does not answer the question for you. Read what comes back and answer from it.
 - New notes appear after the next index refresh (every 15 minutes by default), not instantly.
-- Antechamber runs as one local background engine on the user's own computer. Check its state with `uvx --from git+https://github.com/SolanceLab/antechamber@v2.0.5 antechamber engine status`. If the tool is missing, `uv` is probably not installed (see the README Quick start).
+- Antechamber runs as one local background engine on the user's own computer. Check its state with `uvx --from git+https://github.com/SolanceLab/antechamber@v2.1.0 antechamber engine status`. If the tool is missing, `uv` is probably not installed (see the README Quick start).
