@@ -126,7 +126,7 @@ def apply(doc, patch):
         doc["all_private"] = patch["private"]
         for fact in doc["facts"]:
             fact["private"] = patch["private"]
-    elif op in ("edit_fact", "move_fact", "remove_fact", "keep_fact", "set_private"):
+    elif op in ("edit_fact", "move_fact", "remove_fact", "keep_fact", "approve_fact", "set_private"):
         fact = find(doc["facts"], key, "fact")
         if op == "remove_fact":
             doc["facts"].remove(fact)
@@ -140,6 +140,10 @@ def apply(doc, patch):
                         check=checked("ok", "edited by you"))
         elif op == "keep_fact":
             fact["check"] = checked("ok", "kept by you")
+            fact["reviewed_on"] = dt.date.today().isoformat()
+        elif op == "approve_fact":
+            # A fact with no "reviewed_on" is unreviewed; only Approve and Keep set it.
+            fact["reviewed_on"] = dt.date.today().isoformat()
         elif op == "set_private":
             if type(patch.get("private")) is not bool:
                 raise rr.RosterError("private must be true or false")

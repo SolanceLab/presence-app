@@ -1,5 +1,9 @@
 # Changelog
 
+## 3.0.9
+
+Pins moved to the newest releases: scriptorium v3.1.1 → v3.2.0.
+
 ## 3.0.8
 
 Pins moved to the newest releases: scriptorium v3.1.0 → v3.1.1.
